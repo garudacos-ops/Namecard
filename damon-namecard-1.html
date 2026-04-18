@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damon — Name Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --card-bg: #141414;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-dim: #8a6f30;
+    --white: #f0ede8;
+    --muted: #666;
+  }
+
+  body {
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    padding: 40px 20px;
+  }
+
+  .card-scene {
+    perspective: 1200px;
+    animation: fadeUp 0.7s cubic-bezier(.23,1,.32,1) forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    width: 460px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.6s cubic-bezier(.23,1,.32,1), box-shadow 0.6s ease;
+    transform-style: preserve-3d;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+
+  .card:hover {
+    transform: rotateY(-4deg) rotateX(2deg) translateY(-6px);
+    box-shadow: 20px 30px 80px rgba(0,0,0,0.9), 0 0 40px rgba(201,168,76,0.08);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0.4;
+  }
+
+  .gold-strip {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold-dim), transparent);
+  }
+
+  .card-body {
+    padding: 28px 32px 24px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+  }
+
+  .col-left { flex: 1; min-width: 0; }
+
+  .top-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .mark {
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .mark span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    color: var(--gold);
+  }
+
+  .tagline {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin-bottom: 16px;
+  }
+
+  .ventures-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .venture-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid #222;
+    padding: 3px 7px;
+  }
+
+  .venture-tag.active {
+    color: var(--gold);
+    border-color: var(--gold-dim);
+  }
+
+  .contact-block { display: grid; gap: 9px; }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .contact-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    opacity: 0.5;
+  }
+
+  .contact-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    width: 46px;
+    flex-shrink: 0;
+  }
+
+  .contact-value {
+    font-size: 11.5px;
+    color: var(--white);
+    font-weight: 300;
+  }
+
+  /* QR column */
+  .col-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #qr-container img,
+  #qr-container canvas {
+    display: block !important;
+    border: 1px solid #2a2a2a;
+  }
+
+  .qr-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 7.5px;
+    color: #3a3a3a;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* Footer */
+  .card-footer {
+    border-top: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-venture {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 17px;
+    letter-spacing: 2px;
+    color: var(--white);
+    opacity: 0.9;
+  }
+
+  .footer-venture span { color: var(--gold); }
+
+  .since {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .corner-accent {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 60px;
+    height: 60px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .corner-accent::before {
+    content: '';
+    position: absolute;
+    bottom: -30px;
+    right: -30px;
+    width: 60px;
+    height: 60px;
+    border: 1px solid var(--gold-dim);
+    opacity: 0.3;
+    transform: rotate(45deg);
+  }
+
+  .hint {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #2a2a2a;
+    letter-spacing: 2px;
+    margin-top: 18px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div>
+  <div class="card-scene">
+    <div class="card">
+      <div class="gold-strip"></div>
+
+      <div class="card-body">
+        <div class="col-left">
+          <div class="top-row">
+            <div class="name">DAMON</div>
+            <div class="mark"><span>D</span></div>
+          </div>
+
+          <div class="tagline">Founder · Operator · Builder</div>
+          <div class="divider"></div>
+
+          <div class="ventures-row">
+            <div class="venture-tag active">Air Batu Viral</div>
+            <div class="venture-tag">Beverage Imports – F88</div>
+            <div class="venture-tag">Fast Fast Mabok</div>
+            <div class="venture-tag">10+ Ventures</div>
+          </div>
+
+          <div class="contact-block">
+            <div class="contact-item">
+              <svg class="contact-icon" viewBox="0 0 16 16" fill="none" stroke="#c9a84c" stroke-width="1.5">
+                <rect x="1" y="3" width="14" height="10" rx="1"/>
+                <path d="M1 4l7 5 7-5"/>
+              </svg>
+              <span class="contact-label">Email</span>
+              <span class="contact-value">garuda.cos@gmail.com</span>
+            </div>
+            <div class="contact-item">
+              <svg class="contact-icon" viewBox="0 0 16 16" fill="none" stroke="#c9a84c" stroke-width="1.5">
+                <path d="M2 2h4l1.5 3.5-2 1.5a9 9 0 004.5 4.5l1.5-2L15 11v4a1 1 0 01-1 1C6 16 0 10 0 3a1 1 0 011-1z"/>
+              </svg>
+              <span class="contact-label">Mobile</span>
+              <span class="contact-value">+65 8950 7099</span>
+            </div>
+            <div class="contact-item">
+              <svg class="contact-icon" viewBox="0 0 16 16" fill="none" stroke="#c9a84c" stroke-width="1.5">
+                <path d="M8 2C5.24 2 3 4.24 3 7c0 4 5 9 5 9s5-5 5-9c0-2.76-2.24-5-5-5z"/>
+                <circle cx="8" cy="7" r="1.5"/>
+              </svg>
+              <span class="contact-label">Based</span>
+              <span class="contact-value">Singapore</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div id="qr-container"></div>
+          <div class="qr-label">scan · website</div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="footer-venture">BOOTSTRAPPED TO <span>MILLIONS</span></div>
+        <div class="since">Est. 2002</div>
+      </div>
+
+      <div class="corner-accent"></div>
+    </div>
+  </div>
+  <div class="hint">hover to interact &nbsp;·&nbsp; scan qr for website</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  window.addEventListener('load', function () {
+    new QRCode(document.getElementById('qr-container'), {
+      text: 'https://garudacos-ops.github.io/Damonaichat/damon-website-fixed.html',
+      width: 84,
+      height: 84,
+      colorDark: '#c9a84c',
+      colorLight: '#0a0a0a',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  });
+</script>
+
+</body>
+</html>
